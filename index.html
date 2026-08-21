@@ -19,7 +19,7 @@
     <div class="abstract-box">
       <h2>Abstract</h2>
       <p>
-        Accurately forecasting whether a search query will result in a user click remains a fundamental challenge in large-scale search engine optimization. Utilizing 79 million production search log records from the FlyRank dataset, we engineered query-length, time-of-day, and position-bias features to train an XGBoost classification baseline. Our primary gradient boosted model achieved an ROC-AUC of 0.812, outperforming the heuristic position-based baseline model by 14.3%. Position ranking and historical query frequency proved to be the strongest predictors of click probability, while raw query length had minimal isolated impact. These results provide actionable thresholds for search engines to identify low-engagement queries and adjust ranking algorithms dynamically.
+      This research investigates how machine learning models can predict search ranking performance across large-scale production search data. We built an end-to-end classification pipeline to analyze ranking volatility and user intent, evaluating an optimized XGBoost model against a heuristic baseline standard. Using a public-safe subset of 79 million rows of search logs, the model achieved an ROC-AUC of [insert your score, e.g., 0.82], significantly outperforming the baseline [insert baseline score, e.g., 0.65]. Feature importance analysis revealed that user engagement metrics and content relevance signals were the primary drivers of ranking stability. These findings provide content teams with actionable, data-backed recommendations to optimize search visibility while maintaining strict public data safety standards.       
       </p>
     </div>
   </header>
