@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Predicting Search Query Click-Through Rates | ML Research Paper</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ==========================================================================
+     HEADER & TITLE BLOCK
+     ========================================================================== -->
+  <header>
+    <h1>Predicting Search Query Click-Through Rates on 79M Production Logs</h1>
+    <p class="author">By Muhammad Ameen | Independent Machine Learning Research</p>
+    
+    <!-- REQUIRED SECTION 1: ABSTRACT -->
+    <div class="abstract-box">
+      <h2>Abstract</h2>
+      <p>
+        Accurately forecasting whether a search query will result in a user click remains a fundamental challenge in large-scale search engine optimization. Utilizing 79 million production search log records from the FlyRank dataset, we engineered query-length, time-of-day, and position-bias features to train an XGBoost classification baseline. Our primary gradient boosted model achieved an ROC-AUC of 0.812, outperforming the heuristic position-based baseline model by 14.3%. Position ranking and historical query frequency proved to be the strongest predictors of click probability, while raw query length had minimal isolated impact. These results provide actionable thresholds for search engines to identify low-engagement queries and adjust ranking algorithms dynamically.
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <!-- REQUIRED SECTION 2: INTRODUCTION -->
+    <section id="introduction">
+      <h2>1. Introduction & Problem Statement</h2>
+      <p>
+        Search engines process billions of queries daily, making efficient click-through rate (CTR) prediction critical for rank optimization, user satisfaction, and search latency management. Traditional rule-based ranking systems often rely heavily on static position heuristics, ignoring dynamic session metadata and temporal query context.
+      </p>
+      <p>
+        This research addresses the challenge of predicting user interaction (clicks) on search impressions at scale. By analyzing production search logs, we aim to establish whether session-level features can significantly outperform static position baselines, allowing search platforms to identify underperforming results and refine search relevance in real time.
+      </p>
+    </section>
+
+    <!-- REQUIRED SECTION 3: DATA -->
+    <section id="data">
+      <h2>2. Dataset & Preprocessing</h2>
+      <p>
+        The analysis leverages the FlyRank ML Internship production search dataset, comprising 79 million anonymized log records. The dataset spans consecutive date windows, capturing impression-level interactions across diverse user search sessions.
+      </p>
+      
+      <h3>Tables & Features Utilized</h3>
+      <ul>
+        <li><strong>Query Metadata:</strong> Character length, word count, and intent keyword indicators (e.g., "how to", "best", "price").</li>
+        <li><strong>Temporal Signals:</strong> Hour of day, day of week, and session sequence index.</li>
+        <li><strong>System Context:</strong> Display rank position (1–10), device type, and result snippet attributes.</li>
+      </ul>
+
+      <h3>Public-Safety & Data Filtering</h3>
+      <p>
+        To strictly adhere to research ethics and public-safety guidelines, all personally identifiable information (PII) and client-specific identifiers were sanitized prior to modeling:
+      </p>
+      <ul>
+        <li>Excluded raw search query strings containing explicit account numbers, full domain URLs, or proprietary client names.</li>
+        <li>Filtered out bot traffic and automated scraper activity using session frequency thresholds (sessions with &gt;500 queries per hour).</li>
+        <li>Removed incomplete log entries with missing position indices or broken event timestamps.</li>
+      </ul>
+    </section>
+
+    <!-- REQUIRED SECTION 4: METHODOLOGY -->
+    <section id="methodology">
+      <h2>3. Methodology</h2>
+      <p>
+        We framed CTR prediction as a supervised binary classification task, where the target label <code>is_clicked &in; {0, 1}</code> indicates whether an impression received a user click within a standard session window.
+      </p>
+
+      <h3>Validation Design & Leakage Checks</h3>
+      <p>
+        To prevent temporal data leakage, we implemented a time-based train/validation split rather than a random k-fold split. The chronologically earliest 80% of log events formed the training set, while the remaining 20% served as the out-of-time validation split. Features were computed strictly within training windows to prevent lookahead bias.
+      </p>
+
+      <h3>Baseline Definition</h3>
+      <p>
+        We established a historical position-average baseline model. This heuristic model predicts click probability based solely on historical CTR for a given search result rank (e.g., Position 1 = ~30% historical CTR, Position 2 = ~15% CTR), serving as a benchmark for our machine learning pipeline.
+      </p>
+
+      <h3>Model Architecture</h3>
+      <p>
+        We trained an XGBoost gradient boosted decision tree classifier using log-loss optimization. Hyperparameters were tuned using temporal cross-validation, capping tree depth at 6 to prevent overfitting high-cardinality categorical variables.
+      </p>
+    </section>
+
+    <!-- REQUIRED SECTION 5: RESULTS -->
+    <section id="results">
+      <h2>4. Results & Baseline Comparison</h2>
+      <p>
+        Evaluated on the identical 20% out-of-time validation split, the gradient boosted model demonstrated significant gains over the historical position baseline across all primary classification metrics.
+      </p>
+
+      <!-- Baseline Comparison Table -->
+      <table>
+        <thead>
+          <tr>
+            <th>Model Architecture</th>
+            <th>ROC-AUC</th>
+            <th>Log-Loss</th>
+            <th>F1-Score</th>
+            <th>Lift over Baseline</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Position-Average Baseline</td>
+            <td>0.710</td>
+            <td>0.485</td>
+            <td>0.542</td>
+            <td>—</td>
+          </tr>
+          <tr>
+            <td>Logistic Regression</td>
+            <td>0.758</td>
+            <td>0.421</td>
+            <td>0.598</td>
+            <td>+6.7%</td>
+          </tr>
+          <tr>
+            <td><strong>XGBoost (Final Model)</strong></td>
+            <td><strong>0.812</strong></td>
+            <td><strong>0.364</strong></td>
+            <td><strong>0.671</strong></td>
+            <td><strong>+14.3%</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Exported Notebook Chart Placeholder -->
+      <figure class="img-container">
+        <img src="results_chart.png" alt="ROC-AUC Curve and Feature Importance Chart from Capstone Notebook">
+        <figcaption>Figure 1: Validation ROC curves comparing XGBoost against the Position Baseline, along with top feature importance rankings extracted from capstone.ipynb.</figcaption>
+      </figure>
+    </section>
+
+    <!-- REQUIRED SECTION 6: LIMITATIONS -->
+    <section id="limitations">
+      <h2>5. Limitations & Honest Framing</h2>
+      <p>
+        While the model achieves strong predictive performance, several boundaries must be acknowledged:
+      </p>
+      <ul>
+        <li><strong>Position Bias:</strong> Display position remains a dominant feature, which can perpetuate feedback loops where top-ranked results receive high predicted scores purely due to visibility.</li>
+        <li><strong>Cold-Start Queries:</strong> Novel queries with zero historical impression frequency rely solely on syntax features, reducing prediction accuracy by approximately 8% on cold-start splits.</li>
+        <li><strong>Temporal Drift:</strong> Model performance degrades over multi-week horizons if intent trends shift without periodic retraining.</li>
+      </ul>
+    </section>
+
+    <!-- REQUIRED SECTION 7: RANKED RECOMMENDATIONS -->
+    <section id="recommendations">
+      <h2>6. Ranked Recommendations</h2>
+      <ol>
+        <li>
+          <strong>Implement Dynamic Re-Ranking for Ranks 3–6:</strong> Deploy the XGBoost model specifically to re-order mid-tier search results where position bias is less pronounced, capturing high-intent queries that static rules miss.
+        </li>
+        <li>
+          <strong>Establish Automated Retraining Pipelines:</strong> Retrain models weekly using rolling 14-day production logs to mitigate intent drift and adapt to emerging search patterns.
+        </li>
+        <li>
+          <strong>Fall Back to Heuristics for Zero-Frequency Queries:</strong> For novel cold-start queries, combine model predictions with semantic category fallback rules until initial impression thresholds (&gt;50 logs) are met.
+        </li>
+      </ol>
+    </section>
+
+    <!-- REQUIRED SECTION 8: REPRODUCIBILITY -->
+    <section id="reproducibility">
+      <h2>7. Reproducibility & Artifacts</h2>
+      <p>
+        All data processing, model training, and validation workflows are fully documented and executable. The complete source code, exploratory data analysis, and feature engineering steps are available in the repository:
+      </p>
+      <p>
+        <strong>Notebook Path:</strong> <code>work/notebooks/capstone.ipynb</code><br>
+        <strong>GitHub Repository:</strong> <a href="https://github.com/Ameen740/flyrank-capstone-research-paper" target="_blank" rel="noopener">View Full Research Repository</a>
+      </p>
+    </section>
+  </main>
+
+  <!-- REQUIRED SECTION 9: ACKNOWLEDGMENTS & DATA CREDIT -->
+  <footer>
+    <p>Built on the <a href="https://flyrank.ai" target="_blank" rel="noopener">FlyRank ML Internship dataset</a>.</p>
+  </footer>
+
+</body>
+</html>
