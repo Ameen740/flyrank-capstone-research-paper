@@ -6,525 +6,466 @@
 
     <title>Search Intelligence: Content Review Prioritization</title>
 
-    <meta name="description"
-          content="A research analysis using observed search-performance signals to prioritize content for human review.">
-
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
 <header class="hero">
+
     <div class="container">
 
-        <p class="eyebrow">FLYRANK AI · ML INTERNSHIP</p>
+        <p class="eyebrow">FlyRank ML Internship — Capstone</p>
 
         <h1>
-            Using Search-Performance Signals to
-            Prioritize Content for Human Review
+            Search Performance Signals for
+            Content Review Prioritization
         </h1>
 
         <p class="subtitle">
-            A measured, directional decision-support analysis using
-            observed search-performance signals.
+            A measured, decision-support approach for prioritizing
+            content with potential CTR improvement opportunities.
         </p>
 
-        <div class="meta">
-            <span>March 2026 data</span>
-            <span>Logistic Regression</span>
-            <span>Human-in-the-loop</span>
-        </div>
-
     </div>
+
 </header>
 
 
 <main class="container">
 
-    <!-- ABSTRACT -->
-    <section>
-        <div class="section-label">01 · ABSTRACT</div>
 
-        <h2>Abstract</h2>
+<!-- ABSTRACT -->
+
+<section>
+
+    <h2>Abstract</h2>
+
+    <p>
+        This research asks whether observed search-performance signals
+        can be used to prioritize content items for human review when
+        there is a potential CTR improvement opportunity. The analysis
+        uses March 2026 search-performance data and evaluates a
+        Logistic Regression model using observed impressions, clicks,
+        CTR, and average position. The model is compared with a
+        Week-4 rule-based baseline using the same evaluation setup.
+        Logistic Regression achieved measured predictive performance
+        of 0.8952 precision and 0.992887 accuracy on the evaluated
+        test set, while the rule-based baseline achieved 1.0000
+        precision and 1.000000 accuracy. The results are therefore
+        treated as directional decision-support rather than proof of
+        causal improvement or guaranteed future performance.
+    </p>
+
+</section>
+
+
+<!-- INTRODUCTION -->
+
+<section>
+
+    <h2>Introduction / Problem Statement</h2>
+
+    <p>
+        Search-performance datasets contain signals that can help
+        identify content items that may deserve closer review.
+        However, reviewing every content item equally is inefficient.
+        This project investigates whether observed search signals can
+        help prioritize which items should be reviewed first.
+    </p>
+
+    <p>
+        The goal is not to automatically decide which content should
+        be changed. Instead, the system provides a ranked,
+        human-review queue based on observed search visibility and
+        CTR signals.
+    </p>
+
+</section>
+
+
+<!-- DATA -->
+
+<section>
+
+    <h2>Data</h2>
+
+    <p>
+        This analysis uses the FlyRank ML Internship dataset and
+        focuses on the March 2026 search-performance window.
+        The main source is the
+        <code>fact_content_daily_performance</code> table.
+    </p>
+
+    <p>
+        The analysis uses search-performance fields including
+        impressions, clicks, position-related information, and
+        data-availability fields.
+    </p>
+
+    <p>
+        Client and content hash identifiers were retained for
+        grouping and traceability but were not used as predictive
+        features. Future-window information and label-derived
+        information were excluded to reduce leakage risk.
+    </p>
+
+</section>
+
+
+<!-- METHODOLOGY -->
+
+<section>
+
+    <h2>Methodology</h2>
+
+    <h3>Model</h3>
+
+    <p>
+        Logistic Regression was selected as the modeling method.
+    </p>
+
+    <h3>Features</h3>
+
+    <ul>
+        <li>GSC impressions</li>
+        <li>GSC clicks</li>
+        <li>CTR</li>
+        <li>GSC average position</li>
+    </ul>
+
+    <h3>Baseline</h3>
+
+    <p>
+        The Week-4 rule-based baseline identifies content with at
+        least 100 impressions and CTR below 2.0% as
+        <strong>CTR_FIX_CANDIDATE</strong>.
+    </p>
+
+    <p>
+        Other records receive the <strong>NO_ACTION</strong> label.
+    </p>
+
+    <h3>Validation</h3>
+
+    <p>
+        Model performance was evaluated using a client-grouped split
+        and additionally checked using a time-aware validation design.
+        This helps assess whether the measured performance changes
+        under a different validation strategy.
+    </p>
+
+    <h3>Leakage Checks</h3>
+
+    <p>
+        Client identifiers, content identifiers, future-window
+        information, and label-derived information were excluded
+        from the model features.
+    </p>
+
+</section>
+
+
+<!-- RESULTS -->
+
+<section>
+
+    <h2>Results</h2>
+
+    <table>
+
+        <thead>
+
+            <tr>
+                <th>Method</th>
+                <th>Precision</th>
+                <th>Accuracy</th>
+            </tr>
+
+        </thead>
+
+        <tbody>
+
+            <tr>
+                <td>Week-4 Rule-Based Baseline</td>
+                <td>1.0000</td>
+                <td>1.000000</td>
+            </tr>
+
+            <tr>
+                <td>Week-5 Logistic Regression</td>
+                <td>0.8952</td>
+                <td>0.992887</td>
+            </tr>
+
+        </tbody>
+
+    </table>
+
+    <p>
+        On the evaluated test set, Logistic Regression made
+        6,442 incorrect predictions out of 905,702 examples,
+        corresponding to an observed error rate of approximately
+        0.71%.
+    </p>
+
+    <p>
+        The Logistic Regression model did not outperform the
+        rule-based baseline on this evaluation. The results should
+        therefore be interpreted as measured and directional
+        decision-support evidence rather than proof of improved
+        future content performance.
+    </p>
+
+</section>
+
+
+<!-- CHARTS -->
+
+<section>
+
+    <h2>Results Visualizations</h2>
+
+    <div class="chart-grid">
+
+        <figure>
+
+            <img
+                src="work/figures/model_vs_baseline_precision.png"
+                alt="Model versus baseline precision chart"
+            >
+
+            <figcaption>
+                Model versus baseline precision.
+            </figcaption>
+
+        </figure>
+
+
+        <figure>
+
+            <img
+                src="work/figures/model_vs_baseline_accuracy.png"
+                alt="Model versus baseline accuracy chart"
+            >
+
+            <figcaption>
+                Model versus baseline accuracy.
+            </figcaption>
+
+        </figure>
+
+    </div>
+
+</section>
+
+
+<!-- LIMITATIONS -->
+
+<section>
+
+    <h2>Limitations</h2>
+
+    <ul>
+
+        <li>
+            Results are based on the available March 2026 data.
+        </li>
+
+        <li>
+            Results may not generalize to other time periods or
+            clients.
+        </li>
+
+        <li>
+            The target is based on the Week-4 rule-based baseline.
+        </li>
+
+        <li>
+            The evaluation measures agreement with the baseline,
+            not causal business improvement.
+        </li>
+
+        <li>
+            Seasonality, search demand, and other unobserved factors
+            may affect results.
+        </li>
+
+        <li>
+            Recommendations require human review before action.
+        </li>
+
+    </ul>
+
+</section>
+
+
+<!-- RECOMMENDATIONS -->
+
+<section>
+
+    <h2>Ranked Recommendations</h2>
+
+    <p>
+        The recommendation queue prioritizes content items that have
+        meaningful search visibility but relatively low CTR.
+    </p>
+
+    <div class="recommendation">
+
+        <h3>CTR_FIX_CANDIDATE</h3>
 
         <p>
-            This research asks whether observed search-performance signals
-            can be used to prioritize content items for human review when
-            there is a potential CTR improvement opportunity.
-            The analysis uses search impressions, clicks, CTR, and
-            average search position from the March 2026 FlyRank ML
-            Internship dataset.
-            A Logistic Regression model was evaluated against a Week-4
-            rule-based baseline using a grouped client split.
-            The baseline achieved 1.0000 precision and 1.000000 accuracy,
-            while Logistic Regression achieved 0.8952 precision and
-            0.992887 accuracy on the evaluated test set.
-            The results provide measured and directional decision-support
-            evidence rather than proof of causal improvement or guaranteed
-            future performance.
-        </p>
-    </section>
-
-
-    <!-- INTRODUCTION -->
-    <section>
-        <div class="section-label">02 · INTRODUCTION</div>
-
-        <h2>Introduction / Problem Statement</h2>
-
-        <p>
-            Search-performance data can contain signals that help identify
-            content items that deserve closer investigation. However, a
-            model score alone does not determine what action should be taken.
+            Pages with at least 100 impressions and CTR below 2.0%.
         </p>
 
         <p>
-            The research question is:
+            Suggested review:
+            title, search snippet, search intent, and page relevance.
         </p>
 
-        <div class="question-box">
-            Can observed search-performance signals be used to prioritize
-            content items for human review when there is a potential CTR
-            improvement opportunity?
-        </div>
+    </div>
+
+
+    <div class="recommendation">
+
+        <h3>NO_ACTION</h3>
 
         <p>
-            The decision supported by this analysis is the prioritization
-            of content items for possible CTR-focused investigation.
-            The objective is not to automatically change content or claim
-            that a change will improve search performance.
-        </p>
-    </section>
-
-
-    <!-- DATA -->
-    <section>
-        <div class="section-label">03 · DATA</div>
-
-        <h2>Data</h2>
-
-        <p>
-            This analysis uses the FlyRank ML Internship dataset and focuses
-            on the March 2026 search-performance window.
-            The main source is the
-            <code>fact_content_daily_performance</code> table.
+            Items that do not meet the CTR review condition can be
+            monitored without an immediate content change.
         </p>
 
-        <p>
-            The analysis uses observed search signals including:
-        </p>
+    </div>
 
-        <ul>
-            <li>GSC impressions</li>
-            <li>GSC clicks</li>
-            <li>CTR</li>
-            <li>Search position-related information</li>
-            <li>Data-availability information</li>
-        </ul>
+</section>
 
-        <p>
-            Client and content hash identifiers were retained for grouping
-            and traceability during analysis but were not used as predictive
-            model features.
-        </p>
 
-        <p>
-            Future-window information and label-derived information were
-            excluded from the modeling feature set to reduce leakage risk.
-            No client names, private search queries, or other identifying
-            information are included in this public-facing paper.
-        </p>
-    </section>
+<!-- REPRODUCIBILITY -->
 
+<section>
 
-    <!-- METHODOLOGY -->
-    <section>
-        <div class="section-label">04 · METHODOLOGY</div>
+    <h2>Reproducibility</h2>
 
-        <h2>Methodology</h2>
+    <p>
+        The analysis notebook and generated artifacts are included
+        in the project repository.
+    </p>
 
-        <h3>Model</h3>
+    <ul>
 
-        <p>
-            Logistic Regression was selected because it is a relatively
-            simple and interpretable method for testing whether observed
-            search-performance signals can support the review-prioritization
-            decision.
-        </p>
-
-        <h3>Features</h3>
-
-        <div class="feature-grid">
-            <div>GSC Impressions</div>
-            <div>GSC Clicks</div>
-            <div>CTR</div>
-            <div>Average Position</div>
-        </div>
-
-        <h3>Baseline</h3>
-
-        <p>
-            The Week-4 rule-based baseline identifies content items with
-            at least 100 impressions and CTR below 2.0% as
-            <strong>CTR_FIX_CANDIDATE</strong> items.
-            Other items receive <strong>NO_ACTION</strong>.
-        </p>
-
-        <h3>Validation</h3>
-
-        <p>
-            The Week-5 model used a grouped client train-test split,
-            keeping records from the same client together.
-            The validation audit also used a time-aware split to examine
-            whether the measured results were sensitive to validation design.
-        </p>
-
-        <h3>Leakage Checks</h3>
-
-        <p>
-            Client identifiers, content identifiers, future-window
-            information, and label-derived information were excluded from
-            predictive features. The leakage review did not identify an
-            obvious direct leakage path in the final feature set.
-        </p>
-    </section>
-
-
-    <!-- RESULTS -->
-    <section>
-        <div class="section-label">05 · RESULTS</div>
-
-        <h2>Results vs Baseline</h2>
-
-        <p>
-            Logistic Regression was compared with the Week-4 rule-based
-            baseline using the same March 2026 evaluation data and test
-            split.
-        </p>
-
-        <div class="table-wrapper">
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>Method</th>
-                        <th>Precision</th>
-                        <th>Accuracy</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    <tr>
-                        <td>Week-4 Rule-Based Baseline</td>
-                        <td>1.0000</td>
-                        <td>1.000000</td>
-                    </tr>
-
-                    <tr>
-                        <td>Week-5 Logistic Regression</td>
-                        <td>0.8952</td>
-                        <td>0.992887</td>
-                    </tr>
-                </tbody>
-            </table>
-
-        </div>
-
-
-        <h3>Observed Model Error</h3>
-
-        <div class="stats">
-
-            <div class="stat">
-                <strong>905,702</strong>
-                <span>Test examples</span>
-            </div>
-
-            <div class="stat">
-                <strong>6,442</strong>
-                <span>Incorrect predictions</span>
-            </div>
-
-            <div class="stat">
-                <strong>0.71%</strong>
-                <span>Observed error rate</span>
-            </div>
-
-        </div>
-
-
-        <h3>Validation Audit</h3>
-
-        <p>
-            In the validation audit, the client-grouped evaluation produced
-            0.934912 precision and 0.986085 accuracy, while the time-aware
-            evaluation produced 0.938693 precision and 0.987124 accuracy.
-            The measured differences were small, but they should be treated
-            as directional evidence about validation sensitivity rather than
-            proof of future generalization.
-        </p>
-
-
-        <div class="charts">
-
-            <figure>
-                <img
-                    src="figures/model_vs_baseline_precision.png"
-                    alt="Model versus baseline precision chart">
-                <figcaption>
-                    Model vs baseline precision.
-                </figcaption>
-            </figure>
-
-            <figure>
-                <img
-                    src="figures/model_vs_baseline_accuracy.png"
-                    alt="Model versus baseline accuracy chart">
-                <figcaption>
-                    Model vs baseline accuracy.
-                </figcaption>
-            </figure>
-
-        </div>
-
-    </section>
-
-
-    <!-- LIMITATIONS -->
-    <section>
-        <div class="section-label">06 · LIMITATIONS</div>
-
-        <h2>Limitations & Honest Framing</h2>
-
-        <ul>
-            <li>
-                Results are based on the available March 2026 data.
-            </li>
-
-            <li>
-                Results may not generalize to other time periods or clients.
-            </li>
-
-            <li>
-                The target is based on the Week-4 rule-based baseline.
-            </li>
-
-            <li>
-                The evaluation measures agreement with the baseline rather
-                than causal business improvement.
-            </li>
-
-            <li>
-                Seasonality, search demand, and other unobserved factors
-                may affect results.
-            </li>
-
-            <li>
-                Recommendations are decision-support and require human review.
-            </li>
-        </ul>
-
-        <div class="warning-box">
-            <strong>Important:</strong>
-            These results do not prove that changing content will improve
-            CTR, rankings, or search performance.
-        </div>
-
-    </section>
-
-
-    <!-- RECOMMENDATIONS -->
-    <section>
-        <div class="section-label">07 · RECOMMENDATIONS</div>
-
-        <h2>Ranked Recommendations</h2>
-
-        <p>
-            The action playbook is designed to help human reviewers decide
-            which content items should be investigated first.
-        </p>
-
-        <div class="recommendation">
-
-            <span class="priority">01</span>
-
-            <div>
-                <h3>CTR Review Candidates</h3>
-
-                <p>
-                    Prioritize pages with at least 100 observed impressions
-                    and CTR below 2.0%.
-                </p>
-
-                <p>
-                    Review the page title, search snippet, search intent,
-                    and page relevance before making any change.
-                </p>
-            </div>
-
-        </div>
-
-
-        <div class="recommendation">
-
-            <span class="priority">02</span>
-
-            <div>
-                <h3>Monitor Lower-Priority Items</h3>
-
-                <p>
-                    Items that do not meet the baseline condition receive
-                    NO_ACTION and can be monitored without an immediate
-                    content change.
-                </p>
-            </div>
-
-        </div>
-
-
-        <div class="recommendation">
-
-            <span class="priority">03</span>
-
-            <div>
-                <h3>Keep Human Review in the Loop</h3>
-
-                <p>
-                    Publishing, rewriting, deleting, or pruning content
-                    should remain a human decision rather than an automatic
-                    consequence of a model score.
-                </p>
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- REPRODUCIBILITY -->
-    <section>
-        <div class="section-label">08 · REPRODUCIBILITY</div>
-
-        <h2>Reproducibility</h2>
-
-        <p>
-            The research workflow is documented through the internship
-            notebooks used to develop the analysis, including the modeling,
-            validation, and capstone stages.
-        </p>
-
-        <div class="links">
-
-            <a href="YOUR_EXISTING_FLYRANK_REPO_URL"
-               target="_blank">
-                View analysis repository →
+        <li>
+            <a href="work/notebooks/capstone.ipynb">
+                Capstone Notebook
             </a>
+        </li>
 
-            <a href="YOUR_EXISTING_FLYRANK_REPO_URL/blob/main/work/notebooks/capstone.ipynb"
-               target="_blank">
-                View Capstone Notebook →
+        <li>
+            <a href="work/outputs/model_vs_baseline.csv">
+                Model vs Baseline Results
             </a>
+        </li>
 
-        </div>
-
-        <p class="small">
-            Replace the placeholder links above with the actual URLs of
-            your existing FlyRank repository and capstone notebook.
-        </p>
-
-    </section>
-
-
-    <!-- ACKNOWLEDGMENTS -->
-    <section>
-        <div class="section-label">09 · ACKNOWLEDGMENTS</div>
-
-        <h2>Acknowledgments & Data Credit</h2>
-
-        <p>
-            This work was completed as part of the FlyRank AI ML Internship.
-        </p>
-
-        <p>
-            <strong>Built on the FlyRank ML Internship dataset.</strong>
-        </p>
-
-        <p>
-            Data source:
-            <a href="https://flyrank.ai"
-               target="_blank"
-               rel="noopener">
-                FlyRank AI
+        <li>
+            <a href="work/outputs/top_20_ranked_recommendations.csv">
+                Top 20 Ranked Recommendations
             </a>
-        </p>
+        </li>
 
-        <p>
-            The analysis is intended as an educational and research
-            decision-support exercise. Reported results represent the
-            evaluated data and methodology described in this paper.
-        </p>
+    </ul>
 
-    </section>
+</section>
 
 
-    <!-- DEMO / SOCIAL / EMPLOYER -->
-    <section>
-        <div class="section-label">10 · PROJECT SUMMARY</div>
+<!-- ACKNOWLEDGMENTS -->
 
-        <h2>Demo & Project Summary</h2>
+<section>
 
-        <h3>5-Minute Demo Outline</h3>
+    <h2>Acknowledgments & Data Credit</h2>
 
-        <ol>
-            <li>Introduce the research question.</li>
-            <li>Explain the March 2026 search-performance data.</li>
-            <li>Explain the baseline and Logistic Regression model.</li>
-            <li>Compare model results with the baseline.</li>
-            <li>Show the ranked recommendation approach and limitations.</li>
-        </ol>
+    <p>
+        Built on the FlyRank ML Internship dataset.
+    </p>
 
+    <p>
+        <a
+            href="https://flyrank.ai"
+            target="_blank"
+            rel="noopener"
+        >
+            FlyRank
+        </a>
+    </p>
 
-        <h3>Social Post Cut</h3>
-
-        <p>
-            Completed my FlyRank AI capstone research project, exploring
-            whether observed search-performance signals can help prioritize
-            content for human review. I compared a Logistic Regression model
-            with a rule-based baseline and built a ranked decision-support
-            workflow. The key lesson was that useful ML is not only about
-            model performance, but also about validation, transparency,
-            limitations, and responsible human review.
-        </p>
+</section>
 
 
-        <h3>Employer-Facing Summary</h3>
+<!-- DEMO -->
 
-        <p>
-            Built a research-oriented ML decision-support workflow using
-            search-performance data. I developed and evaluated a Logistic
-            Regression model against a rule-based baseline, performed
-            grouped and time-aware validation checks, audited the feature
-            set for leakage, and translated the results into a ranked
-            human-review workflow.
-        </p>
+<section>
 
-    </section>
+    <h2>Demo / Social / Employer Summary</h2>
+
+    <h3>5-Minute Demo Outline</h3>
+
+    <ol>
+
+        <li>Introduce the research question.</li>
+
+        <li>Explain the March 2026 dataset.</li>
+
+        <li>Explain the baseline and Logistic Regression model.</li>
+
+        <li>Show the model-versus-baseline results.</li>
+
+        <li>Show the ranked recommendations.</li>
+
+        <li>Explain limitations and honest interpretation.</li>
+
+    </ol>
+
+
+    <h3>Social Post</h3>
+
+    <p>
+        Completed my ML capstone on search-intelligence content
+        prioritization using real production search-performance data.
+        I evaluated a Logistic Regression model against a rule-based
+        baseline and built a ranked decision-support queue for human
+        content review. The project focuses on measured results,
+        validation, leakage checks, and honest interpretation rather
+        than overclaiming model impact.
+    </p>
+
+
+    <h3>Employer-Facing Summary</h3>
+
+    <p>
+        I developed an end-to-end ML analysis that transforms
+        search-performance data into a ranked content-review workflow.
+        The project included data preparation, baseline design,
+        Logistic Regression modeling, validation, leakage auditing,
+        evaluation, and deployment of a public research artifact.
+        The results are presented as measured decision-support
+        evidence with explicit limitations.
+    </p>
+
+</section>
 
 
 </main>
 
 
 <footer>
+
     <div class="container">
-        <p>
-            FlyRank AI ML Internship · Research Capstone
-        </p>
 
         <p>
-            Built with a focus on measured results, reproducibility,
-            responsible AI, and human-in-the-loop decision support.
+            FlyRank ML Internship — Capstone Research Artifact
         </p>
+
     </div>
+
 </footer>
 
 
